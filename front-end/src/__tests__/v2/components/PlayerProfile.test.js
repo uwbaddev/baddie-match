@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AppContextProvider, { AppContext } from '../../../Contexts/AppContext';
@@ -294,10 +294,13 @@ test('profile event and participant filters run before pagination without changi
   await userEvent.click(await screen.findByRole('button', { name: '2' }));
   const calls = [queryStats.mock.calls.length, queryElo.mock.calls.length, queryPlayerResults.mock.calls.length];
   const playerFilter = screen.getByRole('combobox', { name: 'Match player' });
-  expect(within(playerFilter).queryByRole('option', { name: 'Liam Zhang' })).not.toBeInTheDocument();
-  expect(within(playerFilter).queryByRole('option', { name: 'No Matches' })).not.toBeInTheDocument();
-  expect(within(playerFilter).getByRole('option', { name: 'Jessica Cheng' })).toBeInTheDocument();
-  await userEvent.selectOptions(playerFilter, '3');
+  await userEvent.click(playerFilter);
+  expect(screen.queryByRole('option', { name: 'Liam Zhang' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'No Matches' })).not.toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Jessica Cheng' })).toBeInTheDocument();
+  await userEvent.type(playerFilter, 'jEsSiCa');
+  expect(screen.getByLabelText('Profile match pages')).toBeInTheDocument();
+  await userEvent.keyboard('{Enter}');
   expect(screen.queryByLabelText('Profile match pages')).not.toBeInTheDocument();
   expect(screen.getByText('3:00 PM')).toBeInTheDocument();
   expect(screen.queryByText('7:00 AM')).not.toBeInTheDocument();
@@ -305,7 +308,8 @@ test('profile event and participant filters run before pagination without changi
   expect(screen.getByText('No matches found for these filters.')).toBeInTheDocument();
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match event' }), 'mixed');
   expect(screen.getByText('3:00 PM')).toBeInTheDocument();
-  await userEvent.selectOptions(playerFilter, '2');
+  await userEvent.click(playerFilter);
+  await userEvent.click(screen.getByRole('option', { name: 'Allison Cheng' }));
   expect(screen.getByText('3:00 PM')).toBeInTheDocument();
   expect([queryStats.mock.calls.length, queryElo.mock.calls.length, queryPlayerResults.mock.calls.length]).toEqual(calls);
 });
@@ -337,12 +341,12 @@ test('background provider updates preserve profile filters without refetching', 
       </MemoryRouter>
     );
     const playerFilter = await screen.findByRole('combobox', { name: 'Match player' });
-    await waitFor(() => expect(within(playerFilter).getByRole('option', { name: 'Allison Cheng' })).toBeInTheDocument());
-    await userEvent.selectOptions(playerFilter, '2');
+    await userEvent.click(playerFilter);
+    await userEvent.click(await screen.findByRole('option', { name: 'Allison Cheng' }));
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match event' }), 'singles');
     const requests = global.fetch.mock.calls.length;
     await act(async () => { resolveCategories(response([{ name: 'ranked' }])); });
-    expect(playerFilter).toHaveValue('2');
+    expect(playerFilter).toHaveValue('Allison Cheng');
     expect(screen.getByRole('combobox', { name: 'Match event' })).toHaveValue('singles');
     expect(global.fetch).toHaveBeenCalledTimes(requests);
     expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('start=undefined'), expect.anything());
@@ -373,7 +377,8 @@ test('changing profile stats season resets match pagination to page one', async 
   });
 
   await screen.findByLabelText('Profile match pages');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match player' }), '2');
+  await userEvent.click(screen.getByRole('combobox', { name: 'Match player' }));
+  await userEvent.click(screen.getByRole('option', { name: 'Allison Cheng' }));
   await userEvent.click(screen.getByRole('button', { name: '2' }));
   expect(await screen.findByText('1:00 PM')).toBeInTheDocument();
 
@@ -383,9 +388,10 @@ test('changing profile stats season resets match pagination to page one', async 
   expect(screen.getByText('9:00 AM')).toBeInTheDocument();
   expect(screen.queryByText('1:00 PM')).not.toBeInTheDocument();
   const dropdown = screen.getByRole('combobox', { name: 'Match player' });
-  expect(dropdown).toHaveValue('all');
-  expect(within(dropdown).queryByRole('option', { name: 'Allison Cheng' })).not.toBeInTheDocument();
-  expect(within(dropdown).getByRole('option', { name: 'Jessica Cheng' })).toBeInTheDocument();
+  expect(dropdown).toHaveValue('All Players');
+  await userEvent.click(dropdown);
+  expect(screen.queryByRole('option', { name: 'Allison Cheng' })).not.toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Jessica Cheng' })).toBeInTheDocument();
 });
 
 test('falls back to all-time stats when route season has no stats', async () => {

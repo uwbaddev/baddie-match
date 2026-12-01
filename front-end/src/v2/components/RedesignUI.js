@@ -10,6 +10,7 @@ import {
   parseSeasonValue,
 } from '../utils/playerViewModels';
 import { getRosterPlayerAvatar } from '../utils/rosterData';
+import PlayerSelect from './PlayerSelect';
 
 export const PageShell = ({ title, eyebrow, actions, children, className = '' }) => (
   <main className={`page-shell v2-site ${className}`}>
@@ -62,15 +63,22 @@ export const MatchFilters = ({ players, event, playerId, onEventChange, onPlayer
         {EVENT_FILTERS.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
       </select>
     </label>
-    <label className="match-filter">
-      <span>Player</span>
-      <select className="filter-select" aria-label="Match player" value={playerId} onChange={e => onPlayerChange(e.target.value)}>
-        <option value="all">All Players</option>
-        {[...players].sort((a, b) => formatPlayerName(a).localeCompare(formatPlayerName(b))).map(player => (
-          <option key={player.id} value={player.id}>{formatPlayerName(player)}</option>
-        ))}
-      </select>
-    </label>
+    <div className="match-filter">
+      <label htmlFor="match-player">Player</label>
+      <PlayerSelect
+        id="match-player"
+        label="Match player"
+        options={[
+          { id: 'all', name: 'All Players' },
+          ...[...players].sort((a, b) => formatPlayerName(a).localeCompare(formatPlayerName(b)))
+            .map(player => ({ id: String(player.id), name: formatPlayerName(player) })),
+        ]}
+        value={playerId}
+        onChange={onPlayerChange}
+        clearValue="all"
+        clearOnSearch={false}
+      />
+    </div>
   </div>
 );
 

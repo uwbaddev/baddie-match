@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
+import './PlayerSelect.css';
 
-const ReportPlayerSelect = ({ id, label, options, value, onChange, disabled }) => {
+const PlayerSelect = ({ id, label, options, value, onChange, disabled, clearValue = '', clearOnSearch = true }) => {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState(null);
     const [activeId, setActiveId] = useState(null);
@@ -33,7 +34,7 @@ const ReportPlayerSelect = ({ id, label, options, value, onChange, disabled }) =
 
     const choose = option => {
         if (!option || option.disabled) return;
-        onChange(option.id);
+        if (option.id !== value) onChange(option.id);
         close();
     };
 
@@ -84,11 +85,11 @@ const ReportPlayerSelect = ({ id, label, options, value, onChange, disabled }) =
                     setQuery(text);
                     setActiveId(search ? options.find(option => !option.disabled && option.name.toLowerCase().includes(search))?.id ?? null : null);
                     setOpen(true);
-                    onChange('');
+                    if (clearOnSearch && value !== clearValue) onChange(clearValue);
                 }}
                 onKeyDown={handleKeyDown}
             />
-            {(value || query) && <button
+            {((value && value !== clearValue) || query) && <button
                 className="report-player-clear"
                 type="button"
                 aria-label={`Clear ${label.toLowerCase()}`}
@@ -96,7 +97,7 @@ const ReportPlayerSelect = ({ id, label, options, value, onChange, disabled }) =
                 disabled={disabled}
                 onClick={() => {
                     inputRef.current.focus();
-                    onChange('');
+                    if (value !== clearValue) onChange(clearValue);
                     setQuery('');
                     setActiveId(null);
                     setOpen(true);
@@ -131,4 +132,4 @@ const ReportPlayerSelect = ({ id, label, options, value, onChange, disabled }) =
     );
 };
 
-export default ReportPlayerSelect;
+export default PlayerSelect;

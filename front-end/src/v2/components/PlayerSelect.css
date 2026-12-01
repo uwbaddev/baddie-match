@@ -1,0 +1,107 @@
+.v2-site .report-player-search {
+  position: relative;
+  min-width: 0;
+}
+
+.v2-site .report-player-search input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 64px 0 36px;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #292929;
+  font-size: calc(13px * var(--v2-font-scale));
+  letter-spacing: 0;
+}
+
+.v2-site .report-player-search input:focus-visible {
+  outline: 2px solid #9b7c0b;
+  outline-offset: 2px;
+}
+
+.v2-site .report-player-search-icon,
+.v2-site .report-player-chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666666;
+  pointer-events: none;
+}
+
+.v2-site .report-player-search-icon { left: 12px; }
+.v2-site .report-player-chevron { right: 12px; }
+
+.v2-site .report-player-clear {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 32px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #555555;
+}
+
+.v2-site .report-player-clear:hover { background: #f0f0f0; }
+
+.v2-site .report-player-options {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px #00000012;
+}
+
+.v2-site .report-player-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #222222;
+  font-size: calc(13px * var(--v2-font-scale));
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.v2-site .report-player-options button.is-active,
+.v2-site .report-player-options button[aria-selected="true"] {
+  background: #f3f3f3;
+}
+
+.v2-site .report-player-options button[aria-disabled="true"] {
+  color: #888888;
+  cursor: not-allowed;
+}
+
+.v2-site .report-player-options small {
+  flex: none;
+  font-size: 11px;
+}
+
+.v2-site .report-player-options p {
+  margin: 0;
+  padding: 12px 8px;
+  color: #555555;
+  font-size: calc(13px * var(--v2-font-scale));
+}
