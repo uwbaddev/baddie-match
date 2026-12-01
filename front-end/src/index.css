@@ -556,7 +556,8 @@ hr {
   max-width: 100%;
 }
 
-.match-filter > span {
+.match-filter > span,
+.match-filter > label {
   color: #666666;
   font-size: calc(12px * var(--v2-font-scale));
   font-weight: 600;
@@ -580,6 +581,10 @@ hr {
   border-color: #9b7c0b;
   outline: 2px solid #9b7c0b;
   outline-offset: 2px;
+}
+
+.v2-site .match-filter .report-player-search input {
+  height: 40px;
 }
 
 .profile-recent .match-filters {

@@ -291,14 +291,46 @@ test('player and event filters combine, reset the page, and clear back to all pl
     { id: 2, first_name: 'Liam', last_name: 'Zhang' },
   ]);
   await userEvent.click(await screen.findByRole('button', { name: '3' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match player' }), '2');
+  const playerFilter = screen.getByRole('combobox', { name: 'Match player' });
+  await userEvent.type(playerFilter, 'zHaNg');
+  expect(queryMatchPage).toHaveBeenLastCalledWith(3, 20, '2026-09-01', '2027-08-31', 'all', 'all');
+  await userEvent.keyboard('{Enter}');
+  expect(playerFilter).toHaveValue('Liam Zhang');
   await waitFor(() => expect(queryMatchPage).toHaveBeenLastCalledWith(1, 20, '2026-09-01', '2027-08-31', 'all', '2'));
   await waitFor(() => expect(screen.queryByRole('button', { name: '3' })).not.toBeInTheDocument());
+  const requests = queryMatchPage.mock.calls.length;
+  await userEvent.type(playerFilter, 'nobody');
+  expect(screen.getByRole('status')).toHaveTextContent('No players found.');
+  expect(queryMatchPage).toHaveBeenCalledTimes(requests);
+  await userEvent.keyboard('{Escape}');
+  expect(playerFilter).toHaveValue('Liam Zhang');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match event' }), 'mixed');
   await waitFor(() => expect(queryMatchPage).toHaveBeenLastCalledWith(1, 20, '2026-09-01', '2027-08-31', 'mixed', '2'));
   expect(await screen.findByText('WED SEP 10, 2025')).toBeInTheDocument();
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match player' }), 'all');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear match player' }));
   await waitFor(() => expect(queryMatchPage).toHaveBeenLastCalledWith(1, 20, '2026-09-01', '2027-08-31', 'mixed', 'all'));
+});
+
+test('reselecting the current player or clearing an all-player search preserves results', async () => {
+  const queryMatchPage = jest.fn(() => resolvePage({
+    metadata: { pageCount: '1', playerIds: [1] },
+    records: [makeMatch(1)],
+  }));
+  renderResults(queryMatchPage);
+  await screen.findByText('WED SEP 10, 2025');
+  const input = screen.getByRole('combobox', { name: 'Match player' });
+  for (const name of ['All Players', 'Allison Cheng', 'Allison Cheng']) {
+    await userEvent.click(input);
+    await userEvent.click(screen.getByRole('option', { name }));
+    await screen.findByText('WED SEP 10, 2025');
+  }
+  expect(queryMatchPage).toHaveBeenCalledTimes(2);
+  await userEvent.click(screen.getByRole('button', { name: 'Clear match player' }));
+  await screen.findByText('WED SEP 10, 2025');
+  await userEvent.type(input, 'nobody');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear match player' }));
+  expect(screen.getByText('WED SEP 10, 2025')).toBeInTheDocument();
+  expect(queryMatchPage).toHaveBeenCalledTimes(3);
 });
 
 test('player options come from the full season, stay stable across filters, and reset with the season', async () => {
@@ -313,17 +345,21 @@ test('player options come from the full season, stay stable across filters, and 
     { id: 4, first_name: 'Ivan', last_name: 'Cheng' },
   ]);
   const dropdown = screen.getByRole('combobox', { name: 'Match player' });
-  await waitFor(() => expect(within(dropdown).getByRole('option', { name: 'Liam Zhang' })).toBeInTheDocument());
-  expect(within(dropdown).getAllByRole('option').map(option => option.textContent)).toEqual(['All Players', 'Allison Cheng', 'Ivan Cheng', 'Liam Zhang']);
-  await userEvent.selectOptions(dropdown, '2');
+  await userEvent.click(dropdown);
+  await screen.findByRole('option', { name: 'Liam Zhang' });
+  expect(within(screen.getByRole('listbox')).getAllByRole('option').map(option => option.textContent)).toEqual(['All Players', 'Allison Cheng', 'Ivan Cheng', 'Liam Zhang']);
+  await userEvent.click(screen.getByRole('option', { name: 'Liam Zhang' }));
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Match event' }), 'mixed');
-  expect(within(dropdown).getByRole('option', { name: 'Allison Cheng' })).toBeInTheDocument();
-  expect(dropdown).toHaveValue('2');
+  await userEvent.click(dropdown);
+  expect(screen.getByRole('option', { name: 'Allison Cheng' })).toBeInTheDocument();
+  expect(dropdown).toHaveValue('Liam Zhang');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Season' }), '2025-09-01,2026-08-31');
-  await waitFor(() => expect(within(dropdown).getByRole('option', { name: 'Jessica Cheng' })).toBeInTheDocument());
-  expect(within(dropdown).queryByRole('option', { name: 'Liam Zhang' })).not.toBeInTheDocument();
-  expect(dropdown).toHaveValue('all');
+  await userEvent.click(dropdown);
+  await screen.findByRole('option', { name: 'Jessica Cheng' });
+  expect(screen.queryByRole('option', { name: 'Liam Zhang' })).not.toBeInTheDocument();
+  expect(dropdown).toHaveValue('All Players');
   expect(queryMatchPage).toHaveBeenLastCalledWith(1, 20, '2025-09-01', '2026-08-31', 'mixed', 'all');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Season' }), '2023-09-01,2024-08-31');
-  await waitFor(() => expect(within(dropdown).getAllByRole('option')).toHaveLength(1));
+  await userEvent.click(dropdown);
+  await waitFor(() => expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(1));
 });

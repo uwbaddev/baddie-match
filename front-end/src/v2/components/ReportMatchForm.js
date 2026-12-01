@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, CircleAlert, LoaderCircle, RotateCcw, X } fro
 import { AppContext } from '../../Contexts/AppContext';
 import { ReportMatchUrl } from '../../API/API';
 import { cleanSeedPrefix, formatPlayerName } from '../utils/playerViewModels';
-import ReportPlayerSelect from './ReportPlayerSelect';
+import PlayerSelect from './PlayerSelect';
 
 const matchCategories = [
     { value: 'ranked', label: 'Ranked' },
@@ -114,7 +114,7 @@ const ReportMatchForm = ({ event, submitting, onSubmittingChange }) => {
                                 return (
                                     <div className="report-player-field" key={index}>
                                         {!singles && <label htmlFor={`report-player-${index}`}>{label}</label>}
-                                        <ReportPlayerSelect
+                                        <PlayerSelect
                                             id={`report-player-${index}`}
                                             label={singles ? sideLabel(side) : `${sideLabel(side)}, ${label}`}
                                             value={players[index]}
